@@ -58,32 +58,47 @@ header p {
     position: relative;
 }
 
-.input-group input {
-    width: 100%;
+.input-group input[type="text"] {
+    flex-grow: 1;
     padding: 15px;
     border: 2px solid #ddd;
-    border-radius: 5px;
+    border-radius: 5px 0 0 5px;
+    /* Radius adjustment */
     font-size: 1rem;
     outline: none;
     transition: border-color 0.3s;
 }
 
+.input-group input[type="time"] {
+    padding: 15px;
+    border: 2px solid #ddd;
+    border-left: none;
+    /* Merge borders */
+    font-size: 1rem;
+    outline: none;
+    transition: border-color 0.3s;
+    color: #555;
+    cursor: pointer;
+}
+
 .input-group input:focus {
     border-color: var(--primary-color);
+    z-index: 1;
+    /* Bring to front on focus */
 }
 
 .input-group button {
-    position: absolute;
-    right: 0;
-    top: 0;
-    height: 100%;
+    /* position: absolute; removed for flex layout */
+    /* right: 0; top: 0; removed */
+    height: auto;
+    /* Match input height */
     width: 50px;
     border: none;
     background: var(--primary-color);
     color: white;
     font-size: 1.2rem;
-    border-top-right-radius: 5px;
-    border-bottom-right-radius: 5px;
+    border-radius: 0 5px 5px 0;
+    /* Radius adjustment */
     cursor: pointer;
     transition: background 0.3s;
 }
@@ -102,6 +117,7 @@ header p {
 .todo-container::-webkit-scrollbar {
     width: 5px;
 }
+
 .todo-container::-webkit-scrollbar-thumb {
     background: #ccc;
     border-radius: 5px;
@@ -122,7 +138,7 @@ ul li {
     cursor: pointer;
     border-radius: 5px;
     margin-bottom: 10px;
-    box-shadow: 0 2px 5px rgba(0,0,0,0.05);
+    box-shadow: 0 2px 5px rgba(0, 0, 0, 0.05);
 }
 
 ul li:hover {
@@ -137,10 +153,21 @@ ul li.completed {
     border-left: 5px solid var(--success-color);
 }
 
-.todo-text {
+.todo-content {
     flex-grow: 1;
     margin-left: 10px;
+    display: flex;
+    flex-direction: column;
+}
+
+.todo-text {
     word-break: break-all;
+}
+
+.todo-time {
+    font-size: 0.8rem;
+    color: #888;
+    margin-top: 3px;
 }
 
 .delete-btn {
@@ -151,7 +178,8 @@ ul li.completed {
     font-size: 1rem;
     padding: 5px;
     transition: color 0.3s;
-    opacity: 0; /* Show on hover */
+    opacity: 0;
+    /* Show on hover */
 }
 
 ul li:hover .delete-btn {
@@ -194,6 +222,7 @@ ul li:hover .delete-btn {
         opacity: 0;
         transform: translateY(-20px);
     }
+
     to {
         opacity: 1;
         transform: translateY(0);

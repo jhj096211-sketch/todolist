@@ -1,28 +1,10 @@
-// Select DOM elements
-const todoInput = document.getElementById('todo-input');
-const addBtn = document.getElementById('add-btn');
-const todoList = document.getElementById('todo-list');
-const dateElement = document.getElementById('date');
-const pendingCount = document.getElementById('pending-count');
-const clearBtn = document.getElementById('clear-btn');
+const timeInput = document.getElementById('time-input');
 
-// Show today's date
-const options = { weekday: 'long', year: 'numeric', month: 'short', day: 'numeric' };
-dateElement.innerHTML = new Date().toLocaleDateString('ko-KR', options);
-
-// Load todos from local storage on startup
-document.addEventListener('DOMContentLoaded', loadTodos);
-
-// Add event listeners
-addBtn.addEventListener('click', addTodo);
-todoInput.addEventListener('keypress', (e) => {
-    if (e.key === 'Enter') addTodo();
-});
-todoList.addEventListener('click', deleteOrCheck);
-clearBtn.addEventListener('click', clearAll);
+// ... (existing code)
 
 function addTodo() {
     const todoText = todoInput.value.trim();
+    const todoTime = timeInput.value;
 
     if (todoText === '') {
         alert('할 일을 입력해주세요!');
@@ -33,6 +15,7 @@ function addTodo() {
     const todo = {
         id: Date.now(),
         text: todoText,
+        time: todoTime,
         completed: false
     };
 
@@ -44,6 +27,7 @@ function addTodo() {
 
     // Clear input
     todoInput.value = '';
+    timeInput.value = ''; // Clear time input
     updateCount();
 }
 
@@ -56,16 +40,29 @@ function renderTodo(todo) {
         li.classList.add('completed');
     }
 
-    // Check mark icon (optional, using font awesome for visual cue if needed, mostly handled by CSS)
+    // Check mark icon
     const checkIcon = document.createElement('i');
     checkIcon.className = todo.completed ? 'fas fa-check-circle' : 'far fa-circle';
     checkIcon.style.color = todo.completed ? '#2ecc71' : '#ddd';
     checkIcon.style.marginRight = '10px';
 
+    // Content container (Text + Time)
+    const contentDiv = document.createElement('div');
+    contentDiv.classList.add('todo-content');
+
     // Text span
     const span = document.createElement('span');
     span.innerText = todo.text;
     span.classList.add('todo-text');
+    contentDiv.appendChild(span);
+
+    // Time span (if exists)
+    if (todo.time) {
+        const timeSpan = document.createElement('span');
+        timeSpan.innerText = todo.time; // Format: HH:MM provided by input type="time"
+        timeSpan.classList.add('todo-time');
+        contentDiv.appendChild(timeSpan);
+    }
 
     // Delete button
     const deleteBtn = document.createElement('button');
@@ -73,30 +70,31 @@ function renderTodo(todo) {
     deleteBtn.classList.add('delete-btn');
 
     li.appendChild(checkIcon);
-    li.appendChild(span);
+    li.appendChild(contentDiv); // Append content div instead of just span
     li.appendChild(deleteBtn);
     todoList.appendChild(li);
 }
 
 function deleteOrCheck(e) {
     const item = e.target;
-    
+
     // Handle Delete
     if (item.classList.contains('delete-btn') || item.parentElement.classList.contains('delete-btn')) {
         const todo = item.closest('li');
         removeLocalTodo(todo);
         todo.classList.add('slide-out');
-        todo.addEventListener('transitionend', function() {
+        todo.addEventListener('transitionend', function () {
             todo.remove();
             updateCount();
         });
     }
 
     // Handle Check (Complete)
-    if (item.tagName === 'LI' || item.classList.contains('todo-text') || item.tagName === 'I') {
+    // Click on LI, Content Div, Text Span, Time Span, or Icon
+    if (item.tagName === 'LI' || item.classList.contains('todo-content') || item.classList.contains('todo-text') || item.classList.contains('todo-time') || item.tagName === 'I') {
         const todo = item.closest('li');
         todo.classList.toggle('completed');
-        
+
         // Update icon
         const icon = todo.querySelector('i');
         if (todo.classList.contains('completed')) {
@@ -130,7 +128,7 @@ function loadTodos() {
     } else {
         todos = JSON.parse(localStorage.getItem('todos'));
     }
-    todos.forEach(function(todo) {
+    todos.forEach(function (todo) {
         renderTodo(todo);
     });
     updateCount();
@@ -144,10 +142,10 @@ function removeLocalTodo(todoElement) {
         todos = JSON.parse(localStorage.getItem('todos'));
     }
     const todoId = todoElement.getAttribute('data-id');
-    
+
     // Filter out the deleted item
     todos = todos.filter(todo => todo.id.toString() !== todoId);
-    
+
     localStorage.setItem('todos', JSON.stringify(todos));
 }
 
@@ -175,7 +173,7 @@ function toggleLocalTodo(todoElement) {
 
 function clearAll() {
     // UI Clear
-    while(todoList.firstChild) {
+    while (todoList.firstChild) {
         todoList.removeChild(todoList.firstChild);
     }
     // Local Storage Clear
